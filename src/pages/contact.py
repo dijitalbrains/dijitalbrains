@@ -68,5 +68,5 @@ BODY = f'''<section class="phero dk" data-dark="1">
 
 
 def render():
-    return 'contact.html', page("Contact Us — Dijital Brains", "Tell us what you're working on. Dijital Brains, Faisalabad, Pakistan, collaborating with businesses worldwide.",
+    return 'contact.html', page("Contact Us | Dijital Brains, Faisalabad, Pakistan", "Tell us what you're working on. Dijital Brains, Faisalabad, Pakistan, collaborating with businesses worldwide.",
                                 '/contact', BODY, css=['contact'], js=['contact'])

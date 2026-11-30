@@ -17,5 +17,5 @@ BODY = f'''<section class="nf" id="nf" aria-label="Page not found">
 def render():
     # Served at any unknown address (e.g. /old/path): every URL in it is root-absolute. The <base href="/"> is kept
     # from the approved build: it is what fragment refs such as url(#id) resolve against on this page.
-    html = page("Page not found — Dijital Brains", "This page isn't here.", '/404', BODY, css=['404'], js=['404'], noindex=True)
+    html = page("Page Not Found | Dijital Brains", "This page isn't here.", '/404', BODY, css=['404'], js=['404'], noindex=True)
     return '404.html', html.replace('<head>\n', '<head>\n<base href="/">\n', 1)

@@ -5,7 +5,7 @@ from pathlib import Path
 from layout import *
 from intro import HTML as INTRO_HTML
 
-TITLE = 'Dijital Brains — Making Ideas Happen'
+TITLE = 'Dijital Brains | Software Development Company in Pakistan'
 DESC = 'We collaborate with businesses to turn ambitious ideas and complex challenges into powerful software and AI-driven solutions.'
 
 # Structured data for search engines, from the approved facts only (CLAUDE.md section 8).

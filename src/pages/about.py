@@ -126,5 +126,5 @@ BODY = f'''<section class="phero dk" data-dark="1">
 
 
 def render():
-    return 'about.html', page('About Us — Dijital Brains', 'Founder-led software engineering company in Faisalabad, Pakistan, building software since 2006.',
+    return 'about.html', page('About Dijital Brains | Software Engineering Since 2006', 'Founder-led software engineering company in Faisalabad, Pakistan, building software since 2006.',
                               '/about', BODY, css=['about'], js=['about'])

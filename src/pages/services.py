@@ -95,5 +95,5 @@ BODY = f'''<section class="phero dk" data-dark="1">
 
 
 def render():
-    return 'services.html', page('Services — Dijital Brains', 'Custom software and web applications, mobile apps, AI solutions and automation, SaaS and product engineering, and vibe coding to production.',
+    return 'services.html', page('Software, Mobile &amp; AI Development Services | Dijital Brains', 'Custom software and web applications, mobile apps, AI solutions and automation, SaaS and product engineering, and vibe coding to production.',
                                  '/services', BODY, css=['services'], svc_href='')

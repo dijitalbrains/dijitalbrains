@@ -365,7 +365,7 @@ CI runs 1, 5 and 6 on every pull request.
 
 ## 11. Open items and ideas for later
 
-- **Approved by the CEO (Dec 2026):** the contact form's error message ("Sorry, your message wasn't sent. Please try again in a moment, or email us at info@dijitalbrains.org.") and the share image `public/og-image.png`. Page `<title>`s are as delivered; more search-friendly titles (e.g. "Custom Software Development Company in Pakistan | Dijital Brains") need approval before changing.
+- **Approved by the CEO (Dec 2026):** the contact form's error message ("Sorry, your message wasn't sent. Please try again in a moment, or email us at info@dijitalbrains.org.") and the share image `public/og-image.png`. Also approved: descriptive page `<title>`s ("Page topic | Dijital Brains", under 60 characters; they double as the Open Graph title). Changing title wording again needs approval.
 - Privacy Policy page and footer link, once the client provides them.
 - More client names and logos (5–6 more) for the slider.
 - Analytics, after consent rules are decided (it will need a CSP change).
