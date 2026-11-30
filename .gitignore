@@ -1,1 +1,7 @@
+# build output (CI builds and deploys it; run `python3 build.py` locally)
+/dist/
+# test screenshots and diffs (tools/shoot.py, tools/visual_diff.py)
+/shots/
+__pycache__/
+*.pyc
 .DS_Store

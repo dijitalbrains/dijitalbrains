@@ -1,0 +1,31 @@
+
+#rail{display:none}
+.nf{position:relative;height:240svh;background:#fff}
+.nf .stage{position:sticky;top:0;height:100svh;overflow:hidden;
+ background:radial-gradient(60% 50% at 50% 42%,rgba(38,169,220,.07),transparent 70%),radial-gradient(40% 40% at 80% 80%,rgba(180,204,48,.08),transparent 70%),#fff}
+.nf .stage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(10,40,80,.13) 1px,transparent 1.3px);background-size:24px 24px;-webkit-mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent)}
+#nfc{position:absolute;inset:0;width:100%;height:100%}
+.nf .txt{position:absolute;left:0;right:0;bottom:max(34px,5svh);z-index:3;pointer-events:none}
+.nf .txt a{pointer-events:auto}
+.nf h1{font-size:clamp(40px,11.2vw,58px);letter-spacing:-.045em}
+.nf .btn{margin-top:24px}
+.chip{display:inline-flex;align-items:center;gap:9px;margin-bottom:16px;padding:7px 13px 7px 11px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;font-weight:600;color:var(--mute)}
+.chip i{width:8px;height:8px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 4px rgba(226,87,76,.15);transition:all .5s}
+.chip .b{display:none}
+.stage.done .chip i{background:var(--green);box-shadow:0 0 0 4px rgba(104,160,66,.18)}
+.stage.done .chip .a{display:none}.stage.done .chip .b{display:inline}
+.hint{position:absolute;left:50%;top:calc(50% + min(24vw,150px));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:500;color:var(--mute);white-space:nowrap;transition:opacity .6s}
+.hint svg{width:18px;height:26px}
+.hint .wh{animation:wh 1.6s ease-in-out infinite}
+@keyframes wh{0%{transform:translateY(0);opacity:1}70%{transform:translateY(5px);opacity:0}100%{opacity:0}}
+.hint .t2{display:none}
+@media (pointer:coarse){.hint .t1{display:none}.hint .t2{display:inline}}
+.stage.done .hint,.stage.p .hint{opacity:0}
+.nf .spk2{top:auto;bottom:16svh}
+@media (min-width:861px){
+ .nf{height:260svh}
+ .nf h1{font-size:clamp(52px,5.4vw,88px)}
+ .nf .txt{bottom:max(48px,8svh)}
+ .hint{left:auto;right:48px;top:auto;bottom:max(60px,9svh);transform:none}
+ .nf .spk2{bottom:9svh}
+}

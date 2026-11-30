@@ -1,50 +1,3 @@
-from common import *
-CSS = r'''
-#rail{display:none}
-.nf{position:relative;height:240svh;background:#fff}
-.nf .stage{position:sticky;top:0;height:100svh;overflow:hidden;
- background:radial-gradient(60% 50% at 50% 42%,rgba(38,169,220,.07),transparent 70%),radial-gradient(40% 40% at 80% 80%,rgba(180,204,48,.08),transparent 70%),#fff}
-.nf .stage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(10,40,80,.13) 1px,transparent 1.3px);background-size:24px 24px;-webkit-mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent)}
-#nfc{position:absolute;inset:0;width:100%;height:100%}
-.nf .txt{position:absolute;left:0;right:0;bottom:max(34px,5svh);z-index:3;pointer-events:none}
-.nf .txt a{pointer-events:auto}
-.nf h1{font-size:clamp(40px,11.2vw,58px);letter-spacing:-.045em}
-.nf .btn{margin-top:24px}
-.chip{display:inline-flex;align-items:center;gap:9px;margin-bottom:16px;padding:7px 13px 7px 11px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;font-weight:600;color:var(--mute)}
-.chip i{width:8px;height:8px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 4px rgba(226,87,76,.15);transition:all .5s}
-.chip .b{display:none}
-.stage.done .chip i{background:var(--green);box-shadow:0 0 0 4px rgba(104,160,66,.18)}
-.stage.done .chip .a{display:none}.stage.done .chip .b{display:inline}
-.hint{position:absolute;left:50%;top:calc(50% + min(24vw,150px));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:500;color:var(--mute);white-space:nowrap;transition:opacity .6s}
-.hint svg{width:18px;height:26px}
-.hint .wh{animation:wh 1.6s ease-in-out infinite}
-@keyframes wh{0%{transform:translateY(0);opacity:1}70%{transform:translateY(5px);opacity:0}100%{opacity:0}}
-.hint .t2{display:none}
-@media (pointer:coarse){.hint .t1{display:none}.hint .t2{display:inline}}
-.stage.done .hint,.stage.p .hint{opacity:0}
-.nf .spk2{top:auto;bottom:16svh}
-@media (min-width:861px){
- .nf{height:260svh}
- .nf h1{font-size:clamp(52px,5.4vw,88px)}
- .nf .txt{bottom:max(48px,8svh)}
- .hint{left:auto;right:48px;top:auto;bottom:max(60px,9svh);transform:none}
- .nf .spk2{bottom:9svh}
-}
-'''
-BODY = f'''<section class="nf" id="nf" aria-label="Page not found">
- <div class="stage" id="stage">
-  <canvas id="nfc" aria-hidden="true"></canvas>
-  <div class="hint" aria-hidden="true"><svg viewBox="0 0 18 26" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="16" height="24" rx="8"/><path class="wh" d="M9 6v4" stroke-linecap="round"/></svg><span class="t1">Scroll to reconnect the signal</span><span class="t2">Swipe up to reconnect the signal</span></div>
-  <div class="txt"><div class="cont">
-   <span class="chip" aria-live="polite"><i></i><span class="a">Signal lost · 404</span><span class="b">Signal restored · 404</span></span>
-   <h1 class="t1">This Page Isn't Here<i class="dot">.</i></h1>
-   <a class="btn" href="index.html">Back to Home {ARW}</a>
-  </div></div>
- </div>
- <div class="cont" style="position:absolute;left:0;right:0;bottom:0;height:0"><span class="spk2" data-end></span></div>
-</section>
-'''
-JS404 = r'''<script>
 {
 /* 404: the "404" is a mesh of signal points. Scroll pulls the scattered points home left to right;
    the pointer (mouse or finger) pushes them aside and probes nearby points; a click or tap sends a pulse;
@@ -133,9 +86,3 @@ function draw(now){
 function loop(now){draw(now);if(!RM)requestAnimationFrame(loop)}
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>build(true).then(()=>requestAnimationFrame(loop)));
 }
-</script>
-'''
-# the 404 is served for any unknown address (e.g. /old/path), so its links resolve from the site root
-html = page("Page not found — Dijital Brains","This page isn't here.","",CSS,BODY,JS404).replace('<head>\n', '<head>\n<base href="/">\n', 1)
-open(DIST / '404.html','w').write(html)
-print('404 ok')

@@ -7,6 +7,15 @@ import asyncio, sys
 from pathlib import Path
 from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+from serve import Server, make_handler
+import threading
+_srv = Server(('127.0.0.1', 0), make_handler(ROOT / 'dist'))
+threading.Thread(target=_srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{_srv.server_address[1]}'
+def url(f):  # 'index.html' / 'about.html' / 'about' -> clean URL on the local server
+    f = f.removesuffix('.html')
+    return BASE + ('/' if f in ('', 'index') else '/' + f)
 f, W, H, tag, ys = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5].split(',')
 zoom = float(sys.argv[sys.argv.index('--zoom') + 1]) if '--zoom' in sys.argv else 0
 async def main():
@@ -16,7 +25,7 @@ async def main():
         pg = await b.new_page(viewport={'width': W, 'height': H}, has_touch=W < 600, is_mobile=W < 600)
         await pg.add_init_script("try{sessionStorage.setItem('dbnav',Date.now())}catch(e){}")
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto((ROOT / 'dist' / f).as_uri()); await pg.wait_for_timeout(1500)
+        await pg.goto(url(f)); await pg.wait_for_timeout(1500)
         if zoom:
             await pg.evaluate(f"""(()=>{{const els=[...document.querySelectorAll('main *')];const fs=els.map(e=>parseFloat(getComputedStyle(e).fontSize));
               els.forEach((e,i)=>e.style.fontSize=(fs[i]*(/H[1-3]/.test(e.tagName)?1+({zoom}-1)/2:{zoom}))+'px');dispatchEvent(new Event('resize'))}})()""")

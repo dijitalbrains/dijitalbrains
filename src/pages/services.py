@@ -1,65 +1,6 @@
-from common import *
+"""/services: the five service cards (CSS: src/css/services.css)."""
+from layout import *
 
-CSS = r'''
-/* services hero chip */
-#chip .tb{fill:none;stroke:rgba(190,215,240,.13);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-#chip .tr{fill:none;stroke:url(#CGc);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s var(--ease) forwards;animation-delay:var(--d)}
-#chip .pu{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:.05 .95;stroke-dashoffset:1;opacity:0;animation:pulse 3.2s linear infinite;animation-delay:calc(var(--d) + 1.6s)}
-#chip .pad{fill:#050B14;stroke:rgba(190,215,240,.25);stroke-width:5;animation:padon .5s forwards;animation-delay:calc(var(--d) + 1.1s)}
-#chip .tile{fill:#0B1625;stroke:#26A9DC;stroke-width:2}
-#chip .halo{fill:url(#chipHalo);opacity:.5;animation:halo 3s ease-in-out infinite}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes pulse{0%{opacity:0;stroke-dashoffset:1}10%{opacity:1}60%{opacity:1;stroke-dashoffset:.05}61%,100%{opacity:0}}
-@keyframes padon{to{stroke:var(--pc)}}
-@keyframes halo{50%{opacity:.85}}
-/* service cards */
-.svcs{padding-top:72px}
-.svc{position:relative;scroll-margin-top:90px}
-.svc+.svc{margin-top:24px}
-.card{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:22px 20px 20px;display:grid;gap:22px;transition:border-color .7s,box-shadow .7s}
-.card.on{border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 34px 64px -38px var(--c)}
-.no{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:600 16px "Inter Tight",Inter,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);transition:all .6s}
-.card.on .no{background:var(--c);color:#fff}
-.card h2{font-size:clamp(27px,7.2vw,34px);letter-spacing:-.035em;margin-top:18px}
-.card p{margin-top:12px;color:var(--mute);font-size:16.5px;line-height:1.65;max-width:46ch}
-.ill{border-radius:18px;background:var(--bg2);overflow:hidden}
-.ill svg{display:block;width:100%;height:auto}
-.ill .a{opacity:0;transform:translateY(14px);transition:opacity .8s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
-.on .ill .a{opacity:1;transform:none}
-.ill .g{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.15);transition:transform 1.1s var(--ease);transition-delay:var(--d,0s)}
-.on .ill .g{transform:none}
-.ill .fl{stroke-dasharray:5 7;animation:flow 1.2s linear infinite;animation-play-state:paused}
-.on .ill .fl{animation-play-state:running}
-@keyframes flow{to{stroke-dashoffset:-24}}
-/* quiet loops shared by all five cards; they run while the card is lit */
-.ill .lp{animation-play-state:paused!important}
-.on .ill .lp{animation-play-state:running!important}
-.ill .pr{transform-box:fill-box;transform-origin:center;opacity:0;animation:pring 2.6s ease-out infinite}
-@keyframes pring{0%{opacity:.55;transform:scale(.7)}100%{opacity:0;transform:scale(2.3)}}
-.ill .bl{animation:blink 2.4s ease-in-out infinite;animation-delay:var(--b,0s)}
-@keyframes blink{0%,100%{opacity:.3}50%{opacity:.85}}
-.ill .gr{transform-box:fill-box;transform-origin:0 50%;animation:grow 3s cubic-bezier(.5,0,.2,1) infinite}
-@keyframes grow{0%{transform:scaleX(.15)}65%,100%{transform:scaleX(1)}}
-.ill .fl2{animation:flow2 1.4s linear infinite}
-@keyframes flow2{to{stroke-dashoffset:-18}}
-/* the specialist offer: same rail, its own night card */
-.svc.sp .card{background:#050B14;border-color:rgba(180,204,48,.25);color:#EEF3F8;--line:rgba(190,215,240,.1)}
-.svc.sp .card.on{border-color:var(--lime);box-shadow:0 40px 80px -36px rgba(180,204,48,.55)}
-.svc.sp .card p{color:#A9B6C7}
-.svc.sp .no{background:rgba(180,204,48,.14)}
-.svc.sp .ill{background:#0B1625}
-.cta .spk2{top:calc(clamp(40px,11vw,60px)*.5)}
-@media (min-width:861px){
- .svcs{padding-top:110px}
- .svc+.svc{margin-top:40px}
- .card{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:60px;padding:48px;align-items:center}
- .card h2{font-size:clamp(32px,2.9vw,46px);margin-top:26px}
- .card p{font-size:18px}
- .svc.sp{margin-top:64px}
- .svc.sp .card{padding:60px 56px}
- .cta .spk2{top:calc(clamp(60px,7.6vw,128px)*.5)}
-}
-'''
 
 def card(i, title, desc, color, ill, sp=False):
     return f'''<article class="svc{' sp' if sp else ''}" id="svc-{i}" style="--c:{color}">
@@ -124,7 +65,7 @@ CHIP = ('<svg id="chip" viewBox="0 0 520 430" preserveAspectRatio="xMidYMid meet
         + ''.join(f'<path class="tb" d="{d}"/>' for d, *_ in TR)
         + ''.join(f'<path class="tr" pathLength="1" style="--d:{dl}s" d="{d}"/><path class="pu" pathLength="1" style="--d:{dl}s" d="{d}"/>' for d, x, y, c, dl in TR)
         + ''.join(f'<circle class="pad" style="--d:{dl}s;--pc:{c}" cx="{x}" cy="{y}" r="11"/>' for d, x, y, c, dl in TR)
-        + f'<radialGradient id="chipHalo"><stop offset="0" stop-color="#26A9DC" stop-opacity=".45"/><stop offset="1" stop-color="#26A9DC" stop-opacity="0"/></radialGradient><circle class="halo" cx="260" cy="220" r="130"/><rect class="tile" x="200" y="160" width="120" height="120" rx="26"/><image href="data:image/png;base64,{MARK}" x="222" y="190" width="76" height="59"/></svg>')
+        + f'<radialGradient id="chipHalo"><stop offset="0" stop-color="#26A9DC" stop-opacity=".45"/><stop offset="1" stop-color="#26A9DC" stop-opacity="0"/></radialGradient><circle class="halo" cx="260" cy="220" r="130"/><rect class="tile" x="200" y="160" width="120" height="120" rx="26"/><image href="{MARK}" x="222" y="190" width="76" height="59"/></svg>')
 
 BODY = f'''<section class="phero dk" data-dark="1">
  <div class="cont"><div class="grid">
@@ -147,12 +88,12 @@ BODY = f'''<section class="phero dk" data-dark="1">
   <span class="spk2" data-end></span>
   <h2 class="rv">Your Team<i class="dot" style="color:var(--lime)">.</i> Our Expertise<i class="dot" style="color:var(--lime)">.</i> Working Together<i class="dot" style="color:var(--lime)">.</i></h2>
   <p class="lead rv">Whether you need an entire solution built from scratch, additional engineering expertise, or a long-term technology partner, we adapt to the way you work.</p>
-  <a class="btn lt rv" href="contact.html">Let's Discuss Your Project {ARW}</a>
+  <a class="btn lt rv" href="/contact">Let's Discuss Your Project {ARW}</a>
  </div>
 </section>
 '''
 
-html = page('Services — Dijital Brains', 'Custom software and web applications, mobile apps, AI solutions and automation, SaaS and product engineering, and vibe coding to production.',
-            'services.html', CSS, BODY, svc_href='')
-open(DIST / 'services.html', 'w').write(html)
-print('services ok', len(html))
+
+def render():
+    return 'services.html', page('Services — Dijital Brains', 'Custom software and web applications, mobile apps, AI solutions and automation, SaaS and product engineering, and vibe coding to production.',
+                                 '/services', BODY, css=['services'], svc_href='')

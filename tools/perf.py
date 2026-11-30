@@ -5,6 +5,15 @@ import asyncio, sys
 from pathlib import Path
 from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+from serve import Server, make_handler
+import threading
+_srv = Server(('127.0.0.1', 0), make_handler(ROOT / 'dist'))
+threading.Thread(target=_srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{_srv.server_address[1]}'
+def url(f):  # 'index.html' / 'about.html' / 'about' -> clean URL on the local server
+    f = f.removesuffix('.html')
+    return BASE + ('/' if f in ('', 'index') else '/' + f)
 pages = sys.argv[1].split(','); W, H = int(sys.argv[2]), int(sys.argv[3])
 async def main():
     async with async_playwright() as p:
@@ -12,7 +21,7 @@ async def main():
         for f in pages:
             pg = await b.new_page(viewport={'width': W, 'height': H}, has_touch=W < 600, is_mobile=W < 600)
             await pg.add_init_script("try{sessionStorage.setItem('dbnav',Date.now())}catch(e){};window.__ft=[];(function r(t){if(window.__lt)window.__ft.push([t-window.__lt,scrollY]);window.__lt=t;requestAnimationFrame(r)})(0)")
-            await pg.goto((ROOT / 'dist' / f).as_uri()); await pg.wait_for_timeout(1500)
+            await pg.goto(url(f)); await pg.wait_for_timeout(1500)
             await pg.evaluate("window.__ft=[]")
             tot = await pg.evaluate("document.documentElement.scrollHeight-innerHeight"); y = 0
             while y < tot:
