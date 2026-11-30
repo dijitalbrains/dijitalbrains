@@ -1,4 +1,4 @@
-"""Test public/.htaccess with a real Apache 2.4 (the one built into macOS; no root needed):
+"""Test public/.htaccess with a real Apache 2.4 (macOS: built in; Ubuntu/CI: apt install apache2). No root needed:
 
     python3 build.py && python3 tools/htaccess_test.py
 
@@ -11,7 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
-MODS = Path('/usr/libexec/apache2')
+# macOS / Debian+Ubuntu layouts
+HTTPD = next((p for p in ('/usr/sbin/httpd', '/usr/sbin/apache2') if Path(p).exists()), None)
+MODS = next((Path(p) for p in ('/usr/libexec/apache2', '/usr/lib/apache2/modules') if Path(p).is_dir()), None)
+MIME = next((p for p in ('/private/etc/apache2/mime.types', '/etc/mime.types') if Path(p).exists()), None)
 fails = []
 
 
@@ -28,20 +31,21 @@ def start(docroot, tmp):
     port = free_port()
     mods = ['mpm_prefork', 'unixd', 'authz_core', 'dir', 'mime', 'rewrite', 'headers', 'deflate', 'filter', 'alias', 'log_config', 'setenvif']
     conf = tmp / 'httpd.conf'
-    conf.write_text('\n'.join(f'LoadModule {m}_module {MODS}/mod_{m}.so' for m in mods) + f'''
+    # modules compiled into the binary (e.g. unixd, log_config on Debian) have no .so: skip those
+    conf.write_text('\n'.join(f'LoadModule {m}_module {MODS}/mod_{m}.so' for m in mods if (MODS / f'mod_{m}.so').exists()) + f'''
 ServerName localhost
 Listen 127.0.0.1:{port}
 PidFile {tmp}/httpd.pid
 ErrorLog {tmp}/error.log
 LogLevel warn
-TypesConfig /private/etc/apache2/mime.types
+TypesConfig {MIME}
 DocumentRoot "{docroot}"
 <Directory "{docroot}">
   AllowOverride All
   Require all granted
 </Directory>
 ''')
-    p = subprocess.Popen(['/usr/sbin/httpd', '-f', str(conf), '-DFOREGROUND'], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    p = subprocess.Popen([HTTPD, '-f', str(conf), '-DFOREGROUND'], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                          start_new_session=True)  # httpd signals its process group on shutdown
     for _ in range(50):
         try:
@@ -59,8 +63,8 @@ def get(port, path, host='dijitalbrains.org', method='GET'):
 
 
 def main():
-    if not (MODS / 'mod_rewrite.so').exists():
-        sys.exit('needs the macOS Apache (/usr/sbin/httpd)')
+    if not (HTTPD and MODS and MIME and (MODS / 'mod_rewrite.so').exists()):
+        sys.exit('needs Apache 2.4 (macOS built-in, or: sudo apt install apache2)')
     tmp = Path(tempfile.mkdtemp(prefix='dbhtaccess'))
     site = tmp / 'site'
     shutil.copytree(DIST, site)

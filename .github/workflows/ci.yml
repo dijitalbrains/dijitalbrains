@@ -1,0 +1,41 @@
+# Checks every pull request (and every push to a branch other than main): build, static checks,
+# .htaccess in a real Apache, functional smoke test (contact form, CSP, menu, popup) in Chromium under PHP.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        run: python3 build.py
+
+      - name: Static checks (links, assets, SEO tags, no inline JS, PHP syntax)
+        run: python3 tools/check.py
+
+      - name: .htaccess in Apache 2.4
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apache2 >/dev/null
+          python3 tools/htaccess_test.py
+
+      - name: Smoke test (Chromium + PHP)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q playwright==1.65.2
+          .venv/bin/python -m playwright install --with-deps chromium >/dev/null
+          .venv/bin/python tools/smoke.py

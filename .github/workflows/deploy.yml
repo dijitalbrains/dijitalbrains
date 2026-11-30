@@ -1,0 +1,52 @@
+# Deploys the site when main changes (i.e. when a pull request is merged), or by hand from the Actions tab.
+# Build -> static checks -> SFTP upload (tools/deploy.sh) -> checks against the live site (tools/live_check.py).
+#
+# Needs, in GitHub: Settings > Environments > "production":
+#   secrets:   SFTP_HOST, SFTP_USER, SFTP_KNOWN_HOSTS, and SFTP_KEY (recommended) or SFTP_PASSWORD
+#   variables: SFTP_REMOTE_DIR (e.g. public_html), SFTP_PORT (optional, default 22)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false   # never stop an upload half-way
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://dijitalbrains.org
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        run: python3 build.py
+
+      - name: Static checks
+        run: python3 tools/check.py
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null
+
+      - name: Upload over SFTP
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+          SFTP_KEY: ${{ secrets.SFTP_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_PORT: ${{ vars.SFTP_PORT }}
+        run: tools/deploy.sh
+
+      - name: Check the live site
+        run: python3 tools/live_check.py
