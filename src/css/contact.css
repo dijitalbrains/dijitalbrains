@@ -53,3 +53,9 @@
  .direct{padding:40px 36px;position:sticky;top:110px}
  .endc{bottom:-70px}
 }
+/* form result: error state (same shape as .ok, in the error colour) */
+.status.bad{display:block;background:rgba(226,87,76,.08);border:1px solid rgba(226,87,76,.35)}
+.status.bad b{display:block;margin-bottom:4px}
+.status a{text-decoration:underline;text-underline-offset:3px}
+/* spam honeypot: off-screen for people, still in the form for bots */
+.hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
