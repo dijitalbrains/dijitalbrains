@@ -345,6 +345,10 @@ footer .brand.glow .m{filter:drop-shadow(0 0 14px rgba(180,204,48,.65))}
 @keyframes mq{to{transform:translateX(-50%)}}
 /* about */
 .photo{margin-top:26px;aspect-ratio:16/7;max-height:21vh;border-radius:16px;border:1px dashed var(--line2);background:repeating-linear-gradient(135deg,var(--bg2) 0 12px,transparent 12px 24px),var(--card);display:grid;place-items:center;color:var(--mute);font-size:13.5px;font-weight:500;text-align:center;padding:10px}
+/* desktop about teaser: when the window is too short for heading + text + button + photo, only the photo gets shorter
+   (it stops 44px above the screen bottom instead of being cut; 96px is the panel's top padding). Its width stays what
+   aspect-ratio + max-height gave it in normal flow, so wherever it already fitted nothing changes */
+@media (min-width:861px){#about .txt{display:flex;flex-direction:column;max-height:calc(100vh - 140px);max-height:calc(100svh - 140px)}#about .txt>*{flex-shrink:0}#about .txt>.photo{flex-shrink:1;min-height:0;align-self:flex-start;width:min(100%,calc(21vh*16/7))}}
 /* final cta */
 .cta{position:relative;padding:160px 48px 150px;color:#fff;background:radial-gradient(60% 80% at 85% 20%,rgba(180,204,48,.28),transparent 60%),linear-gradient(135deg,#0A3A66 0%,#1468A8 55%,#1E86C4 100%);overflow:hidden;--ink:#fff;--mute:rgba(255,255,255,.78);--ghost:rgba(255,255,255,.28)}
 .cta .in3{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:140px;align-items:end;position:relative;z-index:2}
