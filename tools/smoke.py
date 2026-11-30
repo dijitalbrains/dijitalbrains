@@ -146,6 +146,23 @@ def main():
             m.wait_for_timeout(900)
             check('mobile menu opens', m.evaluate("document.getElementById('drawer').classList.contains('open')"))
             check('no horizontal overflow at 390px', m.evaluate('document.documentElement.scrollWidth===innerWidth'))
+
+            # homepage hero buttons really receive clicks (the hero canvas once sat on top of them)
+            for w, h, mob in ((1440, 900, False), (390, 844, True)):
+                for sel, want in (('.hcopy .btn.pri', '/contact'), ('.hcopy .btn.gho', '/services')):
+                    hp = br.new_page(viewport={'width': w, 'height': h}, is_mobile=mob, has_touch=mob)
+                    hp.add_init_script("sessionStorage.setItem('dbnav', Date.now())")   # skip the intro
+                    hp.goto(base + '/', wait_until='networkidle')
+                    hp.evaluate("scrollTo(0, document.getElementById('hero').offsetHeight - innerHeight)")
+                    hp.wait_for_timeout(1500)
+                    box = hp.locator(sel).bounding_box()
+                    hp.mouse.click(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+                    try:
+                        hp.wait_for_url(base + want, timeout=5000)
+                    except Exception:
+                        pass
+                    check(f'hero button {sel.split(".")[-1]} at {w}px opens {want}', hp.url == base + want, hp.url)
+                    hp.close()
             br.close()
     finally:
         srv.terminate()
