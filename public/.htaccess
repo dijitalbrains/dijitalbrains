@@ -1,18 +1,91 @@
-# Redirect to HTTPS and the non-www domain
+# Dijital Brains: https://dijitalbrains.org (Apache 2.4, cPanel)
+# Source: public/.htaccess in the repository; it is deployed with the site, so edit it there, not on the server.
+# Other folders on this hosting account are not part of the site: rules below are written so they don't affect
+# them (clean URLs only map to existing .html pages, the strict CSP only applies to root-level pages).
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+AddCharset utf-8 .html .css .js .xml .txt .svg
+AddType text/javascript .js
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
 RewriteEngine On
+
+# 1. One canonical address: https, no www (SSL certificate validation under /.well-known/ is left alone;
+#    REDIRECT_STATUS is set on Apache's internal requests, e.g. fetching the 404 page: never redirect those)
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} !^dijitalbrains\.org$ [NC]
-RewriteRule ^ https://dijitalbrains.org%{REQUEST_URI} [R=301,L]
+RewriteRule ^ https://dijitalbrains.org%{REQUEST_URI} [R=301,L,NE]
 
-# Extra Security Headers
+# 2. Old and duplicate addresses -> clean URLs (permanent, so search engines move the ranking over)
+RewriteRule ^index\.(php|html?)$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/(about|services|contact)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# 3. No trailing slash: /about/ -> /about (real folders excepted)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L,NE]
+
+# 4. Clean URL -> page file: /about serves about.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([a-z0-9-]+)$ $1.html [L]
+</IfModule>
+
+# Hidden files (.git, .env, ...) don't exist publicly; /.well-known/ stays reachable for SSL validation
+RedirectMatch 404 "/\.(?!well-known(/|$))"
+
 <IfModule mod_headers.c>
-    Header set X-XSS-Protection "1; mode=block"
-    Header always append X-Frame-Options SAMEORIGIN
-    Header set X-Content-Type-Options nosniff
+# ---- security
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+Header always set Cross-Origin-Opener-Policy "same-origin"
+Header always unset X-Powered-By
+Header unset X-Powered-By
+# Content Security Policy for the site's pages (root level only, so other folders on the account are unaffected).
+# Everything is self-hosted: no third-party scripts, styles, fonts or frames. 'unsafe-inline' for styles is needed
+# by the design's style="" attributes (layout values, CSS variables); scripts are strictly 'self'.
+<If "%{REQUEST_URI} =~ m#^/[^/]*$#">
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+</If>
+
+# ---- caching
+# pages: always revalidate, so a deploy is visible at once
+<FilesMatch "\.(html|xml|txt)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+# CSS/JS are requested as ?v=<content hash>; fonts and vendor files carry their version in the name: keep a year
+<If "%{REQUEST_URI} =~ m#^/assets/(css|js|fonts|vendor)/#">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</If>
+# images, logos, documents: a week
+<If "%{REQUEST_URI} =~ m#^/(img|docs|assets/brand)/|^/(favicon\.(ico|png)|apple-touch-icon\.png|og-image\.png)$#">
+Header set Cache-Control "public, max-age=604800"
+</If>
+</IfModule>
+
+# compression (AddOutputFilterByType lives in mod_filter on Apache 2.4: guard both, or a missing module is a 500)
+<IfModule mod_deflate.c>
+<IfModule mod_filter.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json text/xml application/xml text/plain image/svg+xml image/x-icon
+</IfModule>
 </IfModule>
 
 # php -- BEGIN cPanel-generated handler, do not edit
 # Set the “ea-php74” package as the default “PHP” programming language.
+# TODO before go-live: PHP 7.4 is end-of-life. In cPanel > MultiPHP Manager, check which versions exist and switch
+# this to the newest (e.g. ea-php83) HERE in public/.htaccess (cPanel's own edit would be overwritten by the deploy).
 <IfModule mime_module>
   AddHandler application/x-httpd-ea-php74 .php .php7 .phtml
 </IfModule>

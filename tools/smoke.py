@@ -114,6 +114,28 @@ def main():
             codes = [post(base, good)[0] for _ in range(4)]
             check('rate limit kicks in after 5 per hour', codes[:3] == [200, 200, 200] and codes[3] == 429, str(codes))
 
+            # the production Content-Security-Policy (read from public/.htaccess) must not block anything
+            import re as _re
+            csp = _re.search(r'Content-Security-Policy "([^"]+)"', (ROOT / 'public/.htaccess').read_text()).group(1)
+            for path in ('/', '/services', '/about', '/contact', '/no-such-page'):
+                for w, h in ((1440, 900), (390, 844)):
+                    cp = br.new_page(viewport={'width': w, 'height': h}, is_mobile=w < 600, has_touch=w < 600)
+                    viol = []
+                    cp.on('console', lambda m: 'Content Security Policy' in m.text and viol.append(m.text[:160]))
+                    cp.on('pageerror', lambda e: viol.append('pageerror: ' + str(e)[:160]))
+                    def add_csp(route):
+                        r = route.fetch()
+                        hd = {**r.headers}
+                        if 'text/html' in hd.get('content-type', ''):
+                            hd['content-security-policy'] = csp
+                        route.fulfill(response=r, headers=hd)
+                    cp.route('**/*', add_csp)
+                    cp.goto(base + path, wait_until='networkidle')
+                    cp.evaluate('async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight/2){scrollTo(0,y);await new Promise(r=>setTimeout(r,60))}}')
+                    cp.wait_for_timeout(500)
+                    check(f'CSP: no violations on {path} at {w}px', not viol, '; '.join(viol[:3]))
+                    cp.close()
+
             # PSEB popup and mobile menu
             pg.goto(base + '/about', wait_until='networkidle')
             pg.click('#psebBtn')
